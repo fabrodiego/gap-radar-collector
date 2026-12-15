@@ -1,0 +1,60 @@
+{
+ "status": "OK",
+ "request_id": "exemplo",
+ "parameters": {
+  "query": "desenvolvedor júnior remoto",
+  "page": 1,
+  "num_pages": 1,
+  "country": "br"
+ },
+ "data": {
+  "jobs": [
+   {
+    "job_id": "abc123==",
+    "job_title": "Desenvolvedor Java Júnior",
+    "employer_name": "Empresa Exemplo",
+    "job_publisher": "LinkedIn",
+    "job_employment_type": "Tempo integral",
+    "job_apply_link": "https://www.linkedin.com/jobs/view/4100000001",
+    "job_description": "Requisitos:\n• Java\n• Spring Boot\nTrabalho 100% remoto.",
+    "job_is_remote": true,
+    "job_posted_at_datetime_utc": "2026-11-25T12:00:00.000Z",
+    "job_city": null,
+    "job_state": null,
+    "job_country": "BR",
+    "job_min_salary": 3500,
+    "job_max_salary": 4500,
+    "job_salary_period": "MONTH"
+   },
+   {
+    "job_id": "def456==",
+    "job_title": "Estágio em Desenvolvimento",
+    "employer_name": "Outra Empresa",
+    "job_publisher": "Indeed",
+    "job_apply_link": "https://br.indeed.com/viewjob?jk=1a2b3c",
+    "job_description": "Estágio híbrido em Florianópolis. Conhecimento em JavaScript.",
+    "job_is_remote": false,
+    "job_posted_at_datetime_utc": null,
+    "job_city": "Florianópolis",
+    "job_state": "SC",
+    "job_country": "BR",
+    "job_min_salary": null,
+    "job_max_salary": null,
+    "job_salary_period": null,
+    "job_posted_at": "há 3 dias"
+   },
+   {
+    "job_id": "ghi789==",
+    "job_title": "Dev Júnior",
+    "employer_name": "Terceira",
+    "job_publisher": "Vagas.com",
+    "job_apply_link": "",
+    "job_description": "Sem link de candidatura.",
+    "job_is_remote": true,
+    "job_posted_at_datetime_utc": null,
+    "job_country": "BR"
+   }
+  ],
+  "cursor": "abc"
+ }
+}

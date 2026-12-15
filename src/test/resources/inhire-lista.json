@@ -1,0 +1,62 @@
+{
+ "tenantName": "DB1 Group",
+ "about": "<p>Sobre</p>",
+ "jobsPage": [
+  {
+   "careerPageId": "default",
+   "displayName": "Desenvolvedor Fullstack Júnior - Java & Angular",
+   "jobId": "4edc9a91-76a5-4278-b8da-3fe6ea5ac258",
+   "status": "published",
+   "workplaceType": "Remote",
+   "location": "BR"
+  },
+  {
+   "careerPageId": "default",
+   "displayName": "Desenvolvedor Java Pleno",
+   "jobId": "b1",
+   "status": "published",
+   "workplaceType": "Remote",
+   "location": "BR"
+  },
+  {
+   "careerPageId": "default",
+   "displayName": "Estágio em Engenharia e Produto",
+   "jobId": "b2",
+   "status": "published",
+   "workplaceType": "On-site",
+   "location": "Maringá, PR, BR"
+  },
+  {
+   "careerPageId": "default",
+   "displayName": "Analista de Soporte N1 | LATAM",
+   "jobId": "b3",
+   "status": "published",
+   "workplaceType": "Remote",
+   "location": "MX"
+  },
+  {
+   "careerPageId": "default",
+   "displayName": "Analista Comercial Júnior",
+   "jobId": "b4",
+   "status": "published",
+   "workplaceType": "Remote",
+   "location": "BR"
+  },
+  {
+   "careerPageId": "default",
+   "displayName": "Estágio em Desenvolvimento",
+   "jobId": "b5",
+   "status": "published",
+   "workplaceType": "Hybrid",
+   "location": "Florianópolis, SC, BR"
+  },
+  {
+   "careerPageId": "default",
+   "displayName": "Q.A Automation Engineer",
+   "jobId": "b6",
+   "status": "published",
+   "workplaceType": "Remote",
+   "location": "BR"
+  }
+ ]
+}

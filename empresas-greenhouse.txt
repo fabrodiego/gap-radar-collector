@@ -1,0 +1,23 @@
+# Empresas que usam o Greenhouse (job-boards.greenhouse.io/<código>). Uma por linha: o código ou o link da página.
+# Para achar mais: pesquise no Google  site:job-boards.greenhouse.io desenvolvedor júnior
+btgpactual
+c6bank
+ebanx
+getnet
+gympass
+inter
+jusbrasil
+quintoandar
+stone
+vtex
+wildlifestudios
+xpinc
+blip
+rdstation
+
+# Encontradas em 30/11/2026 (respondem com vagas no Brasil)
+sumup SumUp
+brex Brex
+doordashinternational DoorDash
+# Vagas gringas (remotas abertas a quem mora no Brasil)
+canonical Canonical
