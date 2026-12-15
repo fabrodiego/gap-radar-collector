@@ -1,6 +1,6 @@
 # GapRadar Collector
 
-Serviço que coleta vagas de TI (estágio, júnior e pleno; remoto ou Grande Florianópolis) de várias fontes e grava no schema `coleta` do Postgres. É uma das três partes do GapRadar: este collector, a API e o front. Eu separei o serviço a partir do Radar de Vagas original, e o crédito da base de código é do Rafael (autor do projeto original).
+Serviço que coleta vagas de TI (estágio, júnior e pleno; remoto ou Grande Florianópolis) de várias fontes e grava no schema `coleta` do Postgres. É uma das três partes do GapRadar: este collector, a API e o front.
 
 ## O que ele faz
 - A cada 8 horas (`0 0 0/8 * * *`, fuso America/Sao_Paulo) roda um ciclo: primeiro a limpeza (vagas que saíram do ar ficam com `aberta=false` e `encerrada_em`; nada é apagado) e depois a coleta.
@@ -41,3 +41,9 @@ Variáveis de ambiente: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD
 ./mvnw spring-boot:run
 docker build -t gap-radar-collector .
 ```
+
+## Autores
+
+Projeto desenvolvido em conjunto por **[Diego Fabro](https://github.com/fabrodiego)** e **[Rafael Gutubir](https://github.com/gutubir)**.
+
+A base original — a coleta de vagas, a classificação por perfil e a própria ideia do radar — foi criada pelo **[Rafael Gutubir](https://github.com/gutubir)**. A partir dela, evoluímos juntos o projeto para o GapRadar. Este serviço concentra a coleta, a classificação por segmento e a atualização do status das vagas.
