@@ -1,0 +1,11 @@
+# Empresas que usam o Lever (jobs.lever.co/<código>). Uma por linha: o código ou o link, e o nome depois de um espaço.
+# Para achar mais: pesquise no Google  site:jobs.lever.co desenvolvedor júnior
+ciandt CI&T
+neon Neon
+swile Swile
+kavak Kavak
+
+# Encontradas em 30/11/2026 (respondem com vagas no Brasil)
+bv Banco BV
+xsolla Xsolla
+bluelightconsulting Bluelight

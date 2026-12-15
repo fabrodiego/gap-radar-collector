@@ -1,0 +1,120 @@
+{
+ "meta": {
+  "total": 31,
+  "per_page": 50,
+  "current_page": 1,
+  "last_page": 1,
+  "first_page": 1,
+  "first_page_url": "/?page=1",
+  "last_page_url": "/?page=1",
+  "next_page_url": null,
+  "previous_page_url": null
+ },
+ "data": [
+  {
+   "id": 173805,
+   "title": "Desenvolvedor(a) Back-End Laravel Júnior",
+   "description": "<p>A VExpenses, primeira e maior plataforma all-in-one no mercado de viagens corporativas e gestão de despesas, busca fortalecer sua equipe de Engenharia. A pessoa Desenvolvedora Back-End Laravel (PHP) Júnior será responsável por manter e evoluir os projetos da empresa, desenvolver e manter microsserviços, construir e sustentar integrações orientadas a eventos, e participar do desenho técnico de novos projetos.</p><h2>Responsabilidades</h2><ul><li>Manter e evoluir projetos, incluindo correção de bugs, novas funcionalidades, atualização de versões e observabilidade.</li><li>Desenvolver e manter os microsserviços.</li><li>Construir e sustentar integrações orientadas a eventos.</li><li>Participar do desenho técnico de projetos novos (TDRs), garantindo qualidade, testes e observabilidade.</li></ul>",
+   "city": null,
+   "state": null,
+   "type": "remote",
+   "createdAt": "2026-11-26T16:19:20.420-03:00",
+   "externalLink": "https://vexpenses.gupy.io/job/eyJqb2JJZCI6MTI5NDk0NTIsInNvdXJjZSI6InJlbW90YXIifQ==?jobBoardSource=remotar",
+   "company": {
+    "name": "VExpenses"
+   },
+   "jobTags": [
+    {
+     "tag": {
+      "name": "♿ PcD"
+     }
+    },
+    {
+     "tag": {
+      "name": "🐥 Júnior"
+     }
+    },
+    {
+     "tag": {
+      "name": "💼 CLT"
+     }
+    },
+    {
+     "tag": {
+      "name": "🌍 100% Remoto"
+     }
+    }
+   ]
+  },
+  {
+   "id": 173475,
+   "title": "Desenvolvedor Full Stack Júnior/Pleno",
+   "description": "<p>A Growdev busca Desenvolvedor(a) Full Stack Júnior/Pleno para atuar no desenvolvimento e evolução de soluções digitais em um ambiente colaborativo e com desafios técnicos, integrando o time de um de seus clientes. A oportunidade é para quem gosta de tecnologia, aprender coisas novas e construir soluções reais, com foco no mercado financeiro.</p><h2>Responsabilidades</h2><ul><li>Desenvolvimento frontend com React;</li><li>Desenvolvimento backend com Node.js;</li><li>Criação e manutenção de APIs;</li><li>Correção de bugs e melhorias contínuas;</li><li>Integrações entre sistemas;</li><li>Trabalho em equipe e colaboração técnica.</li></ul>",
+   "city": "Porto Alegre",
+   "state": "RS",
+   "type": "hybrid",
+   "createdAt": "2026-11-25T11:37:33.413-03:00",
+   "externalLink": "https://growdev.inhire.app/vagas/7045b7d1-29fe-4dd1-b8a1-dd49f1449e27/desenvolvedor-full-stack-juniorpleno-hibrido-em-porto-alegrers",
+   "company": {
+    "name": "Growdev"
+   },
+   "jobTags": [
+    {
+     "tag": {
+      "name": "🤝🏽 PJ"
+     }
+    },
+    {
+     "tag": {
+      "name": "🐥 Júnior"
+     }
+    },
+    {
+     "tag": {
+      "name": "😎 Pleno"
+     }
+    },
+    {
+     "tag": {
+      "name": "🏢 Vaga híbrida"
+     }
+    }
+   ]
+  },
+  {
+   "id": 173298,
+   "title": "Desenvolvedor(a) Fullstack Júnior",
+   "description": "<h2>Responsabilidades</h2><ul><li>Implementar funcionalidades e corrigir bugs em sistemas existentes, seguindo as melhores práticas de desenvolvimento e utilizando as stacks tecnológicas definidas pela empresa.</li><li>Desenvolver integrações entre sistemas, utilizando APIs, web services e outras tecnologias definidas pela empresa.</li><li>Criar e executar testes unitários utilizando frameworks e ferramentas definidas pela empresa.</li><li>Participar de reuniões e cerimônias Scrum, acompanhando o progresso das atividades, compartilhando aprendizados, esclarecendo dúvidas e contribuindo ativamente para a colaboração do time.</li><li>Desenvolver interfaces de usuário e componentes front-end, seguindo as diretrizes de design e utilizando as tecnologias definidas pela empresa.</li><li>Apoiar na adoção e implementação de boas práticas de desenvolvimento, seguindo padrões e diretrizes definidas pela empresa.</li><li>Contribuir para a documentação técnica de sistemas e processos, registrando informações de forma clara e estruturada, seguindo padrões definidos pela empresa, a fim de facilitar a manutenção, o compartilhamento de conhecimento e a continuidade do desenvolvimento.</li><li>Familiarizar-se e contribuir em tarefas relacionadas à Inteligência Artificial (IA), estudando conceitos, explorando ferramentas e aplicando técnicas definidas pela empresa.</li></ul>",
+   "city": "",
+   "state": "",
+   "type": "remote",
+   "createdAt": "2026-11-24T14:22:51.060-03:00",
+   "externalLink": "https://aztecnologia.vagas.solides.com.br/vaga/957052?origem=remotar",
+   "company": {
+    "name": "AZ Tecnologia em Gestão"
+   },
+   "jobTags": [
+    {
+     "tag": {
+      "name": "💼 CLT"
+     }
+    },
+    {
+     "tag": {
+      "name": "♿ PcD"
+     }
+    },
+    {
+     "tag": {
+      "name": "🐥 Júnior"
+     }
+    },
+    {
+     "tag": {
+      "name": "🌍 100% Remoto"
+     }
+    }
+   ]
+  }
+ ]
+}

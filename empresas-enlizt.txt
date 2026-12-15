@@ -1,0 +1,21 @@
+# Empresas que usam o Enlizt (empresa.enlizt.me/vagas). Uma por linha: o código ou o link da página, e o nome da
+# empresa depois de um espaço (opcional: sem o nome, o Radar usa o da página).
+# Além desta lista, o Radar lê o agregador da ACATE (enlizt.me/aggregator/acate/positions), que reúne as vagas de
+# várias empresas de tecnologia de Florianópolis. Empresa fora da ACATE só entra se estiver aqui.
+# Para achar mais, pesquise no Google:  site:enlizt.me desenvolvedor   (o código é o começo do endereço)
+tributodevido Tributo Devido
+fluidapi Fluid
+enliztvagas Plooral
+penseavanti AVANTI
+dotgroup DOT Digital Group
+cactvs Cactvs
+teclogica Teclógica
+floraenergia Flora Energia
+yousalaw Yousa Law
+lince Lince Tech
+certi CERTI
+norus Norus
+3neuron 3NEURON
+acate ACATE
+scadiagro SCADIAgro
+instivo Instivo Retail Tech

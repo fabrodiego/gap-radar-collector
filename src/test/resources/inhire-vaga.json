@@ -1,0 +1,14 @@
+{
+ "tenantName": "DB1 Group",
+ "displayName": "Desenvolvedor Fullstack Júnior - Java & Angular",
+ "jobId": "4edc9a91-76a5-4278-b8da-3fe6ea5ac258",
+ "status": "published",
+ "workplaceType": "Remote",
+ "location": "BR",
+ "contractType": [
+  "CLT"
+ ],
+ "publishedAt": "2026-10-05T12:22:18.196Z",
+ "lastPublishedAt": "2026-11-27T20:06:32.613Z",
+ "description": "<p>Na DB1, cada linha de c&oacute;digo &eacute; uma chance de criar impacto.</p><h3>Requisitos</h3><ul><li>Java e Spring Boot</li><li>Angular</li><li>SQL</li></ul>"
+}
