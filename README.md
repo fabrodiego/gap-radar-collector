@@ -4,9 +4,23 @@ Serviço que coleta vagas de TI (estágio, júnior e pleno; remoto ou Grande Flo
 
 ## O que ele faz
 - A cada 8 horas (`0 0 0/8 * * *`, fuso America/Sao_Paulo) roda um ciclo: primeiro a limpeza (vagas que saíram do ar ficam com `aberta=false` e `encerrada_em`; nada é apagado) e depois a coleta.
-- Cada vaga recebe o segmento (DEV, DADOS, QA, ANALISTA_SISTEMAS, DEVOPS, INFRA, OUTRO) e as listas de requisitos obrigatórios e desejáveis.
+- Cada vaga recebe um segmento (tabela abaixo) e as listas de requisitos obrigatórios e desejáveis.
 - Vaga repetida faz upsert pela chave; a mesma vaga em outro site só acrescenta o link em `tambem_em`.
 - Cada ciclo é registrado em `coleta.execucao`.
+
+## Segmentos
+Precedência: DEVOPS > DADOS > QA > INFRA > PROGRAMACAO > OUTRO. O título decide; se não decidir, a descrição desempata (só com termos específicos: "dados" solto não puxa vaga de dev).
+
+| Código | O que entra |
+| --- | --- |
+| PROGRAMACAO | Desenvolvedor/programador, engenheiro de software, analista de sistemas, arquiteto de software ou de soluções, tech lead |
+| DADOS | Analista, engenheiro, cientista e arquiteto de dados, BI, analytics, ETL, ML engineer |
+| QA | QA, analista e engenheiro de testes, automação de testes, SDET |
+| DEVOPS | DevOps, SRE, platform engineering, CI/CD, observabilidade, DevSecOps |
+| INFRA | Infraestrutura, arquiteto de integrações, NOC, redes, sysadmin, cloud/infra, suporte técnico N1/N2/N3, DBA |
+| OUTRO | O que não se encaixa acima |
+
+A migration `V2` reclassifica as vagas já gravadas com essas regras.
 
 ## Contrato
 Tabelas `coleta.vaga` e `coleta.execucao` criadas pelo Flyway (`V1`). A API só lê.

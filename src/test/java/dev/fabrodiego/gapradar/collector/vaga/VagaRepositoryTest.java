@@ -29,7 +29,7 @@ class VagaRepositoryTest {
     void gravaComSegmentoEAberta() {
         Vaga v = vaga("https://x.com/1", "Desenvolvedor Java Júnior", "Acme");
         assertThat(repo.salvar(v.comClassificacao(List.of("Java"), List.of("Docker")))).isTrue();
-        assertThat(repo.segmento(v.id())).isEqualTo("DEV");
+        assertThat(repo.segmento(v.id())).isEqualTo("PROGRAMACAO");
         assertThat(repo.aberta(v.id())).isTrue();
         assertThat(repo.buscar(v.id()).orElseThrow().obrigatorias()).containsExactly("Java");
     }
