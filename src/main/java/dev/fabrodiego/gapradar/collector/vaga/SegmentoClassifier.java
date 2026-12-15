@@ -6,39 +6,64 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Classifica a vaga por palavras-chave. O título decide primeiro; só se nenhuma regra casar nele é que a descrição
- * entra (vence o segmento com mais ocorrências; empate vai para o de maior precedência).
+ * Classifica a vaga por palavras-chave (sem acento nem maiúscula, pt e en).
  *
- * <p>Precedência (a primeira que casar vence): QA, DEVOPS, DADOS, INFRA, ANALISTA_SISTEMAS, DEV, OUTRO.
- * Os mais específicos vêm antes de DEV porque o título costuma ter os dois ("Engenheiro de Dados", "Dev QA",
- * "Analista de Sistemas e Suporte"); DEV, o mais genérico, fica por último.
+ * <p>Precedência: DEVOPS &gt; DADOS &gt; QA &gt; INFRA &gt; PROGRAMACAO &gt; OUTRO. O título decide primeiro; se nenhuma
+ * regra casar nele, a descrição desempata: vence o segmento com mais ocorrências de termos fortes (empate vai para o
+ * de maior precedência). A descrição usa termos mais específicos que o título: "dados" solto num texto de dev não
+ * puxa a vaga para DADOS.
+ *
+ * <p>Regras especiais: "Engenheiro/Arquiteto de Dados" são DADOS; "Arquiteto de Integrações" é INFRA;
+ * "Arquiteto de Software/Soluções" e "Analista de Sistemas" são PROGRAMACAO; "Analista de Suporte" é INFRA;
+ * DBA é INFRA; "Cloud Engineer" é INFRA, e DEVOPS se vier com SRE, platform ou CI/CD.
  */
 public final class SegmentoClassifier {
 
-    private static final Map<Segmento, Pattern> REGRAS = new LinkedHashMap<>();
+    private static final Map<Segmento, Pattern> TITULO = new LinkedHashMap<>();
+    private static final Map<Segmento, Pattern> DESCRICAO = new LinkedHashMap<>();
+    private static final Pattern CLOUD = regex("cloud( engineer\\w*)?", "engenheiro de nuvem", "nuvem");
 
     static {
-        REGRAS.put(Segmento.QA, regex("qa", "tests?\\w*", "testing", "quality", "tester\\w*", "qualidade de software"));
-        REGRAS.put(Segmento.DEVOPS, regex("devops", "sre", "platform", "cloud engineer\\w*", "engenheiro de nuvem"));
-        REGRAS.put(Segmento.DADOS, regex("dados", "data", "bi", "analytics", "cientista\\w*", "machine learning"));
-        REGRAS.put(Segmento.INFRA, regex("infra\\w*", "suporte", "redes?", "sysadmin", "n1", "n2", "help ?desk"));
-        REGRAS.put(Segmento.ANALISTA_SISTEMAS, regex("analista de sistemas?", "analista de requisitos",
-                "analista funcional", "analista de negocios? ti"));
-        REGRAS.put(Segmento.DEV, regex("devs?", "desenvolv\\w+", "engenheiro de software", "software engineer\\w*",
-                "programador\\w*", "developer\\w*", "back-?end", "front-?end", "full-? ?stack", "mobile"));
+        TITULO.put(Segmento.DEVOPS, regex("dev ?ops", "dev ?sec ?ops", "sre", "site reliability", "platform",
+                "plataforma", "ci ?cd", "observabilidade", "observability"));
+        TITULO.put(Segmento.DADOS, regex("dados", "data", "bi", "analytics", "etl", "cientista\\w*", "machine learning",
+                "ml", "dataviz", "business intelligence", "big data"));
+        TITULO.put(Segmento.QA, regex("qa", "q ?a", "tests?\\w*", "testing", "quality", "tester\\w*", "sdet",
+                "qualidade de software", "automacao de testes?", "in test"));
+        TITULO.put(Segmento.INFRA, regex("infra\\w*", "suporte", "support", "help ?desk", "service ?desk", "redes?",
+                "network\\w*", "noc", "sysadmin", "sys admin", "dba", "administrador\\w* de (sistemas|redes|banco\\w*|dados)",
+                "n1", "n2", "n3", "datacenter", "arquiteto de integracoes", "integracoes", "database admin\\w*", "banco de dados"));
+        TITULO.put(Segmento.PROGRAMACAO, regex("devs?", "desenvolv\\w+", "programa\\w+", "developer\\w*",
+                "engenheir\\w* de software", "software (engineer|developer)\\w*", "back ?end", "front ?end",
+                "full ?stack", "mobile", "analista de sistemas?", "analista de desenvolvimento",
+                "arquiteto de (software|solucoes)", "solutions architect", "software architect", "tech lead",
+                "lider tecnico", "java", "python", "react", "angular", "node", "android", "ios", "web", "software"));
+
+        DESCRICAO.put(Segmento.DEVOPS, regex("dev ?ops", "sre", "ci ?cd", "terraform", "observabilidade",
+                "site reliability", "infraestrutura como codigo", "infrastructure as code", "pipelines? de deploy"));
+        DESCRICAO.put(Segmento.DADOS, regex("engenharia de dados", "data engineer\\w*", "power ?bi", "etl",
+                "data warehouse", "data lake", "pipelines? de dados", "business intelligence", "machine learning",
+                "cientista de dados", "data science", "analytics", "dataviz"));
+        DESCRICAO.put(Segmento.QA, regex("testes? automatizados?", "automacao de testes?", "selenium", "cypress",
+                "qa", "plano de testes?", "casos? de teste", "sdet"));
+        DESCRICAO.put(Segmento.INFRA, regex("infraestrutura", "active directory", "noc", "dba", "redes",
+                "suporte tecnico", "help ?desk", "service ?desk", "sysadmin", "servidores", "datacenter"));
+        DESCRICAO.put(Segmento.PROGRAMACAO, regex("desenvolvimento de (software|sistemas|aplicacoes|apis?)",
+                "programacao", "back ?end", "front ?end", "full ?stack", "developer", "desenvolvedor\\w*", "java",
+                "spring", "react", "angular", "python", "c#", "\\.net", "node", "microsservicos", "apis?"));
     }
 
     private SegmentoClassifier() {}
 
     public static Segmento classificar(String titulo, String descricao) {
-        Segmento doTitulo = decidir(normalizar(titulo));
+        Segmento doTitulo = porTitulo(normalizar(titulo));
         if (doTitulo != Segmento.OUTRO) {
             return doTitulo;
         }
         String desc = normalizar(descricao);
         Segmento melhor = Segmento.OUTRO;
         long max = 0;
-        for (var e : REGRAS.entrySet()) {
+        for (var e : DESCRICAO.entrySet()) {
             long n = e.getValue().matcher(desc).results().count();
             if (n > max) {
                 max = n;
@@ -48,10 +73,15 @@ public final class SegmentoClassifier {
         return melhor;
     }
 
-    private static Segmento decidir(String texto) {
-        for (var e : REGRAS.entrySet()) {
-            if (e.getValue().matcher(texto).find()) {
+    private static Segmento porTitulo(String t) {
+        for (var e : TITULO.entrySet()) {
+            if (e.getValue().matcher(t).find()) {
                 return e.getKey();
+            }
+            // Cloud é infraestrutura (SRE, platform e CI/CD já caíram em DEVOPS), mas "Desenvolvedor Cloud" é dev
+            if (e.getKey() == Segmento.INFRA && CLOUD.matcher(t).find()
+                    && !TITULO.get(Segmento.PROGRAMACAO).matcher(t).find()) {
+                return Segmento.INFRA;
             }
         }
         return Segmento.OUTRO;
@@ -65,6 +95,9 @@ public final class SegmentoClassifier {
         if (s == null) {
             return "";
         }
-        return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
+        return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase()
+                .replaceAll("data center", "datacenter")
+                .replaceAll("administrador\\w* de (banco\\w* de )?dados", "dba")
+                .replaceAll("banco\\w* de dados", "dba").replaceAll("[()\\[\\]/|,.\\-—_:;]", " ");
     }
 }

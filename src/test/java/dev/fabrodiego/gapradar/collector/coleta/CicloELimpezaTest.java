@@ -141,7 +141,7 @@ class CicloELimpezaTest {
         assertThat(e.erros()).contains("quebrada: fora do ar");
         assertThat(servico.rodando()).isFalse();
         var dev = vaga("https://x.com/a", "x", "x");
-        assertThat(repo.segmento(dev.id())).isEqualTo("DEV");
+        assertThat(repo.segmento(dev.id())).isEqualTo("PROGRAMACAO");
         assertThat(repo.segmento(vaga("https://x.com/b", "x", "x").id())).isEqualTo("QA");
     }
 
