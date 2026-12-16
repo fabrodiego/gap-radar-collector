@@ -1,0 +1,51 @@
+name: pr-checks
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  titulo:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confere o título do PR
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
+        run: |
+          if ! printf '%s' "$TITULO" | grep -Eq '^(feat|fix|docs|ci|chore|refactor|test|perf)(\([a-z0-9-]+\))?!?: .+'; then
+            echo "Título fora do padrão: $TITULO"
+            echo "Use: tipo(escopo)!: descrição. Tipos aceitos: feat, fix, docs, ci, chore, refactor, test, perf."
+            exit 1
+          fi
+  branch-atualizada:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Confere se a branch contém o main atual
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor origin/main HEAD; then
+            echo "A branch está desatualizada. Rode: git pull --rebase origin main"
+            exit 1
+          fi
+  sem-push-direto:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confere se o commit veio de um PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" --jq length)
+          if [ "$n" -lt 1 ]; then
+            echo "Este commit no main não veio de um pull request."
+            exit 1
+          fi
