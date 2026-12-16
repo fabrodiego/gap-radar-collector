@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -16,14 +15,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ObjectNode;
 
 /**
  * JSearch (RapidAPI): as vagas do Google Vagas, que junta LinkedIn, Indeed, Glassdoor e outros sites.
@@ -31,7 +31,7 @@ import tools.jackson.databind.node.ObjectNode;
  * vez por dia, um pedido por termo, e para em {@link #LIMITE_MENSAL}. Os termos fixos ({@link #SEMPRE}) entram todo
  * dia; os outros ({@link #RODIZIO}) se revezam. Quantos termos por dia depende do que sobrou da cota: dias com o PC
  * desligado deixam pedidos para os outros.
- * O uso fica em dados/jsearch-uso.json.
+ * O uso fica na tabela coleta.jsearch_uso, para não zerar a cada deploy ou reinício do container.
  */
 @Component
 public class JSearchFonte implements FonteVagas {
@@ -51,18 +51,27 @@ public class JSearchFonte implements FonteVagas {
     private static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private final Path arquivoUso;
+    /** Onde fica o uso da cota: mês ("2026-12"), pedidos no mês e último dia em que buscou. */
+    interface Cota {
+        Uso ler();
+
+        void gravar(Uso uso);
+    }
+
+    record Uso(String mes, int pedidos, String ultimoDia) {}
+
+    private final Cota cota;
     private final String chave;
     private final HttpJson http = new HttpJson();
 
     @Autowired
-    public JSearchFonte(@Value("${radar.home}") String home) {
-        this(home, Segredos.ler(Path.of(home, ".env"), "JSEARCH_API_KEY"));
+    public JSearchFonte(@Value("${radar.home}") String home, DataSource dataSource) {
+        this(Segredos.ler(Path.of(home, ".env"), "JSEARCH_API_KEY"), new CotaNoBanco(dataSource));
     }
 
-    JSearchFonte(String home, String chave) {
-        this.arquivoUso = Path.of(home, "dados", "jsearch-uso.json");
+    JSearchFonte(String chave, Cota cota) {
         this.chave = chave;
+        this.cota = cota;
     }
 
     @Override
@@ -178,37 +187,44 @@ public class JSearchFonte implements FonteVagas {
                 : "\nSalário: R$ " + f.format(Math.max(a, b));
     }
 
-    private record Uso(String mes, int pedidos, String ultimoDia) {}
-
     int pedidosNoMes(LocalDate dia) {
         Uso uso = lerUso();
         return mesDe(dia).equals(uso.mes()) ? uso.pedidos() : 0;
     }
 
     synchronized void registrar(LocalDate dia, int pedidos) {
-        int noMes = pedidosNoMes(dia) + pedidos;
-        ObjectNode o = JSON.createObjectNode();
-        o.put("mes", mesDe(dia));
-        o.put("pedidos", noMes);
-        o.put("ultimoDia", dia.toString());
-        try {
-            Files.createDirectories(arquivoUso.getParent());
-            Files.writeString(arquivoUso, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(o));
-        } catch (IOException e) {
-            log.warn("Não consegui gravar o uso do JSearch em {}", arquivoUso, e);
-        }
+        cota.gravar(new Uso(mesDe(dia), pedidosNoMes(dia) + pedidos, dia.toString()));
     }
 
     private Uso lerUso() {
-        try {
-            if (Files.exists(arquivoUso)) {
-                JsonNode o = JSON.readTree(Files.readString(arquivoUso));
-                return new Uso(texto(o, "mes"), o.path("pedidos").asInt(0), texto(o, "ultimoDia"));
-            }
-        } catch (Exception e) {
-            log.warn("Arquivo de uso do JSearch ilegível: {}", arquivoUso, e);
+        return cota.ler();
+    }
+
+    /** Uma linha só (id = 1) em coleta.jsearch_uso. */
+    static final class CotaNoBanco implements Cota {
+
+        private final JdbcClient jdbc;
+
+        CotaNoBanco(DataSource dataSource) {
+            this.jdbc = JdbcClient.create(dataSource);
         }
-        return new Uso("", 0, "");
+
+        @Override
+        public Uso ler() {
+            return jdbc.sql("SELECT mes, pedidos, ultimo_dia FROM coleta.jsearch_uso WHERE id = 1")
+                    .query((rs, i) -> new Uso(rs.getString(1), rs.getInt(2), rs.getString(3)))
+                    .optional().orElse(new Uso("", 0, ""));
+        }
+
+        @Override
+        public void gravar(Uso uso) {
+            int n = jdbc.sql("UPDATE coleta.jsearch_uso SET mes = ?, pedidos = ?, ultimo_dia = ? WHERE id = 1")
+                    .params(uso.mes(), uso.pedidos(), uso.ultimoDia()).update();
+            if (n == 0) {
+                jdbc.sql("INSERT INTO coleta.jsearch_uso (id, mes, pedidos, ultimo_dia) VALUES (1, ?, ?, ?)")
+                        .params(uso.mes(), uso.pedidos(), uso.ultimoDia()).update();
+            }
+        }
     }
 
     private static String mesDe(LocalDate dia) {
