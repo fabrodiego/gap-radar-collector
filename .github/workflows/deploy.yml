@@ -12,7 +12,10 @@ env:
   NAMESPACE: gap-radar-collector
   DEPLOYMENT: gap-radar-collector
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
   build-e-deploy:
+    needs: ci
     runs-on: [self-hosted, gap-radar-collector]
     steps:
       - uses: actions/checkout@v5
