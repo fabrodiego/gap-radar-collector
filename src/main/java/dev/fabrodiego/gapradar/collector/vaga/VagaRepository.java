@@ -10,7 +10,10 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Grava em coleta.vaga. Nunca apaga: vaga que saiu do ar fica com aberta=false. */
+/**
+ * Grava em coleta.vaga e arquiva os requisitos em coleta.requisito. Nunca apaga: vaga que saiu do ar fica com
+ * aberta=false e os requisitos dela ficam guardados com encerrada_em, para o histórico do que o mercado pede.
+ */
 @Repository
 public class VagaRepository {
 
@@ -38,6 +41,7 @@ public class VagaRepository {
                         juntar(v.obrigatorias()), juntar(v.desejaveis()), segmento, chave, v.id())
                 .update();
         if (n > 0) {
+            arquivarRequisitos(v, segmento);
             return false;
         }
         Optional<Vaga> outra = parecida(v);
@@ -53,8 +57,49 @@ public class VagaRepository {
                         v.descricao(), millis(v.publicadaEm()), millis(v.coletadaEm()), juntar(v.obrigatorias()),
                         juntar(v.desejaveis()), segmento, chave)
                 .update();
+        arquivarRequisitos(v, segmento);
         return true;
     }
+
+    /**
+     * Guarda cada requisito da vaga uma vez só (vaga, skill, tipo). Requisito que some numa edição da vaga continua
+     * no arquivo: ele foi pedido. A vaga voltou a aparecer, então os requisitos dela voltam a contar como abertos.
+     */
+    private void arquivarRequisitos(Vaga v, String segmento) {
+        long visto = v.coletadaEm() == null ? System.currentTimeMillis() : v.coletadaEm().toEpochMilli();
+        inserirRequisitos(v.id(), v.obrigatorias(), "OBRIGATORIA", segmento, visto);
+        inserirRequisitos(v.id(), v.desejaveis(), "DESEJAVEL", segmento, visto);
+        jdbc.sql("UPDATE coleta.requisito SET segmento=?, encerrada_em=NULL WHERE vaga_id=?")
+                .params(segmento, v.id()).update();
+    }
+
+    private void inserirRequisitos(String vagaId, List<String> skills, String tipo, String segmento, long visto) {
+        for (String s : new java.util.LinkedHashSet<>(skills)) {
+            String skill = s == null ? "" : s.strip();
+            if (skill.isEmpty()) {
+                continue;
+            }
+            jdbc.sql("""
+                    INSERT INTO coleta.requisito (vaga_id, skill, tipo, segmento, visto_em)
+                    VALUES (?,?,?,?,?) ON CONFLICT DO NOTHING""")
+                    .params(vagaId, skill, tipo, segmento, visto).update();
+        }
+    }
+
+    /** Requisitos arquivados de uma vaga (para teste e conferência). */
+    public List<Requisito> requisitos(String vagaId) {
+        return jdbc.sql("""
+                SELECT skill, tipo, segmento, visto_em, encerrada_em FROM coleta.requisito
+                WHERE vaga_id=? ORDER BY tipo, skill""").param(vagaId)
+                .query((rs, i) -> {
+                    long fim = rs.getLong("encerrada_em");
+                    boolean aberto = rs.wasNull();
+                    return new Requisito(rs.getString("skill"), rs.getString("tipo"), rs.getString("segmento"),
+                            Instant.ofEpochMilli(rs.getLong("visto_em")), aberto ? null : Instant.ofEpochMilli(fim));
+                }).list();
+    }
+
+    public record Requisito(String skill, String tipo, String segmento, Instant vistoEm, Instant encerradaEm) {}
 
     public Optional<Vaga> buscar(String id) {
         return jdbc.sql("SELECT * FROM coleta.vaga WHERE id=?").param(id).query(this::mapear).optional();
@@ -96,9 +141,11 @@ public class VagaRepository {
         jdbc.sql("UPDATE coleta.vaga SET conferida_em=? WHERE id=?").params(quando.toEpochMilli(), id).update();
     }
 
-    /** A vaga saiu do ar: fica na tabela, só marcada como fechada. */
+    /** A vaga saiu do ar: fica na tabela, só marcada como fechada, e os requisitos dela vão para o arquivo. */
     public void encerrar(String id, Instant quando) {
         jdbc.sql("UPDATE coleta.vaga SET aberta=FALSE, encerrada_em=? WHERE id=? AND aberta=TRUE")
+                .params(quando.toEpochMilli(), id).update();
+        jdbc.sql("UPDATE coleta.requisito SET encerrada_em=? WHERE vaga_id=? AND encerrada_em IS NULL")
                 .params(quando.toEpochMilli(), id).update();
     }
 

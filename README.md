@@ -3,7 +3,7 @@
 Serviço que coleta vagas de TI (estágio, júnior e pleno; remoto ou Grande Florianópolis) de várias fontes e grava no schema `coleta` do Postgres. É uma das três partes do GapRadar: este collector, a API e o front.
 
 ## O que ele faz
-- A cada 8 horas (`0 0 0/8 * * *`, fuso America/Sao_Paulo) roda um ciclo: primeiro a limpeza (vagas que saíram do ar ficam com `aberta=false` e `encerrada_em`; nada é apagado) e depois a coleta.
+- A cada 8 horas (`0 0 0/8 * * *`, fuso America/Sao_Paulo) roda um ciclo: primeiro a limpeza (vagas que saíram do ar ficam com `aberta=false` e `encerrada_em`; nada é apagado, e os requisitos delas são arquivados em `coleta.requisito`) e depois a coleta.
 - Cada vaga recebe um segmento (tabela abaixo) e as listas de requisitos obrigatórios e desejáveis.
 - Vaga repetida faz upsert pela chave; a mesma vaga em outro site só acrescenta o link em `tambem_em`.
 - Cada ciclo é registrado em `coleta.execucao`.
@@ -23,7 +23,7 @@ Precedência: DEVOPS > DADOS > QA > INFRA > PROGRAMACAO > OUTRO. O título decid
 A migration `V2` reclassifica as vagas já gravadas com essas regras.
 
 ## Contrato
-Tabelas `coleta.vaga` e `coleta.execucao` criadas pelo Flyway (`V1`). A API só lê.
+Tabelas `coleta.vaga` e `coleta.execucao` criadas pelo Flyway (`V1`), e `coleta.requisito` (`V3`): o arquivo de requisitos, uma linha por vaga, skill e tipo (`OBRIGATORIA` ou `DESEJAVEL`), com o segmento, quando apareceu (`visto_em`) e quando a vaga encerrou (`encerrada_em`). Sem chave estrangeira para `coleta.vaga`, para o histórico do mercado sobreviver à vaga. A API só lê.
 
 HTTP interno na porta 8080, sem Ingress. O header `X-Collector-Token` precisa ser igual a `COLLECTOR_TOKEN`; sem ele, 401. O `/actuator/health` é livre.
 
