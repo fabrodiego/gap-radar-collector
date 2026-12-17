@@ -47,7 +47,7 @@ HTTP interno na porta 8080, sem Ingress. O header `X-Collector-Token` precisa se
 | `POST /internal/importar` `{texto?, url?}` | 201 `{id}` ("Colar vaga") |
 
 ## Como rodar
-Variáveis de ambiente: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `COLLECTOR_TOKEN` e `TZ`. Opcionais: `RADAR_HOME` (pasta dos `empresas-*.txt`) e `JSEARCH_API_KEY`.
+Variáveis de ambiente: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `COLLECTOR_TOKEN` e `TZ`. Opcionais: `RADAR_HOME` (pasta dos `empresas-*.txt`) e `JSEARCH_API_KEY`. Sem `JSEARCH_API_KEY` a fonte do Google Vagas (que traz LinkedIn, Indeed e Glassdoor) fica desligada; com ela, o uso da cota grátis (200 pedidos por mês) fica na tabela `coleta.jsearch_uso`, então deploy e reinício não zeram a conta.
 
 ```bash
 ./mvnw test          # testes (H2 em modo PostgreSQL)

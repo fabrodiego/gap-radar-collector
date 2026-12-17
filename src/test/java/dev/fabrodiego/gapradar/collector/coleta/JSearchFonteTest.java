@@ -2,18 +2,22 @@ package dev.fabrodiego.gapradar.collector.coleta;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.fabrodiego.gapradar.collector.BancoDeTeste;
 import dev.fabrodiego.gapradar.collector.vaga.Vaga;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 class JSearchFonteTest {
 
-    @TempDir
-    Path home;
+    final DataSource banco = BancoDeTeste.novo();
+
+    JSearchFonte fonte(String chave) {
+        return new JSearchFonte(chave, new JSearchFonte.CotaNoBanco(banco));
+    }
 
     @Test
     void converteVagasDoGoogleComOSiteDeOrigem() throws Exception {
@@ -76,22 +80,22 @@ class JSearchFonteTest {
 
     @Test
     void semChaveNaoBusca() {
-        JSearchFonte f = new JSearchFonte(home.toString(), null);
+        JSearchFonte f = fonte(null);
         assertThat(f.ativa(LocalDate.of(2026, 11, 28))).isFalse();
     }
 
     @Test
     void buscaUmaVezPorDiaEParaAntesDoLimiteDoPlanoGratis() {
         LocalDate hoje = LocalDate.of(2026, 11, 28);
-        JSearchFonte f = new JSearchFonte(home.toString(), "chave-teste");
+        JSearchFonte f = fonte("chave-teste");
         assertThat(f.ativa(hoje)).isTrue();
 
         f.registrar(hoje, JSearchFonte.MAXIMO_POR_DIA);
         assertThat(f.ativa(hoje)).as("já buscou hoje").isFalse();
         assertThat(f.ativa(hoje.plusDays(1))).isTrue();
 
-        // o uso fica gravado em dados/: outro objeto (app reiniciado) vê o mesmo uso
-        JSearchFonte depois = new JSearchFonte(home.toString(), "chave-teste");
+        // o uso fica no banco: outro objeto (deploy novo, container reiniciado) vê o mesmo uso
+        JSearchFonte depois = fonte("chave-teste");
         assertThat(depois.ativa(hoje)).isFalse();
 
         for (int d = 1; d <= 50; d++) {
