@@ -30,6 +30,13 @@ class NovasFontesTest {
             ]}""";
 
     @Test
+    void listasDoRepositorioTemAsEmpresasPedidas() {
+        // em produção a imagem copia os empresas-*.txt e eles valem no lugar da lista padrão do código
+        assertThat(ListaEmpresas.ler(Path.of("empresas-greenhouse.txt"), java.util.Map.of(), GreenhouseFonte.LINK))
+                .containsEntry("ifoodcarreiras", "iFood").containsKeys(GreenhouseFonte.PADRAO.keySet().toArray(String[]::new));
+    }
+
+    @Test
     void greenhouseConverteVagasComLocalEDescricao() {
         List<Vaga> vagas = GreenhouseFonte.converter(GREENHOUSE, "");
 
