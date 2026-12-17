@@ -37,4 +37,17 @@ final class HttpJson {
         }
         return resp.body();
     }
+
+    /** POST com corpo JSON (APIs de busca que recebem o filtro no corpo, como a do portal da Senior). */
+    String post(URI uri, String site, String json) throws IOException, InterruptedException {
+        HttpRequest req = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(30))
+                .header("Accept", "application/json").header("Content-Type", "application/json")
+                .header("User-Agent", USER_AGENT).POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
+                .build();
+        HttpResponse<String> resp = http().send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        if (resp.statusCode() != 200) {
+            throw new IOException(site + " respondeu HTTP " + resp.statusCode());
+        }
+        return resp.body();
+    }
 }
