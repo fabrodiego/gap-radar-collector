@@ -32,7 +32,7 @@ public class GreenhouseFonte implements FonteVagas {
     static final String ARQUIVO = "empresas-greenhouse.txt";
     static final Pattern LINK = Pattern.compile("greenhouse\\.io/(?:embed/job_board\\?for=)?([a-z0-9_-]+)");
     static final Map<String, String> PADRAO = padrao("btgpactual", "c6bank", "ebanx", "getnet", "gympass", "inter",
-            "jusbrasil", "quintoandar", "stone", "vtex", "wildlifestudios", "xpinc", "blip", "rdstation");
+            "jusbrasil", "quintoandar", "stone", "vtex", "wildlifestudios", "xpinc", "blip", "rdstation", "ifoodcarreiras");
 
     @FunctionalInterface
     interface Http {

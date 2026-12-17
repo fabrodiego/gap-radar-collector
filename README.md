@@ -8,6 +8,19 @@ Serviço que coleta vagas de TI (estágio, júnior e pleno; remoto ou Grande Flo
 - Vaga repetida faz upsert pela chave; a mesma vaga em outro site só acrescenta o link em `tambem_em`.
 - Cada ciclo é registrado em `coleta.execucao`.
 
+## Fontes
+Só APIs e páginas públicas, sem login, sem contornar bloqueio. Uma fonte com erro não para as outras.
+
+| Fonte | Como lê |
+| --- | --- |
+| Gupy, InHire, Greenhouse, Lever, Trampos, Remotar, Enlizt, GitHub | APIs públicas de cada site. Greenhouse e Lever leem uma lista de empresas (padrão no código ou `empresas-*.txt` em `RADAR_HOME`); o iFood entra pelo Greenhouse (`ifoodcarreiras`) |
+| Programathor | HTML da lista e da página de cada vaga nova, devagar (o site responde 429) |
+| Mercado Livre | API pública do site de vagas (Eightfold): alguns termos de tecnologia no Brasil e o detalhe só da vaga nova. É empresa-alvo: entra vaga de qualquer cidade do Brasil, com o filtro de nível, área e idade valendo |
+| Portal de Talentos da Senior | API pública do portal (rota anônima, POST): todas as vagas da Intelbras e alguns termos de tecnologia no portal inteiro |
+| Google Vagas (JSearch) | Traz LinkedIn, Indeed e Glassdoor; só com `JSEARCH_API_KEY` |
+
+Nas fontes que abrem a página de cada vaga (Programathor, Mercado Livre e Senior), o anúncio passa antes pelo filtro (nível, área e local no título), o detalhe é aberto no máximo 15 vezes por coleta, com pausa entre pedidos, e a vaga já aberta não é pedida de novo enquanto o collector estiver no ar.
+
 ## Segmentos
 Precedência: DEVOPS > DADOS > QA > INFRA > PROGRAMACAO > OUTRO. O título decide; se não decidir, a descrição desempata (só com termos específicos: "dados" solto não puxa vaga de dev).
 

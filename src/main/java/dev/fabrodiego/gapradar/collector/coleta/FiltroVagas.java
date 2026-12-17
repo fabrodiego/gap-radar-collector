@@ -140,7 +140,16 @@ public class FiltroVagas {
         return pedeJunior && !pedeMuitosAnos;
     }
 
+    /**
+     * Empresas-alvo: a vaga entra de qualquer cidade do Brasil (o nível, a área e a idade continuam valendo). O Mercado
+     * Livre quase não tem vaga remota nem em Florianópolis, e é a empresa onde o Diego quer trabalhar.
+     */
+    static final java.util.Set<String> FONTES_SEM_FILTRO_DE_LOCAL = java.util.Set.of("mercadolivre");
+
     boolean localOk(Vaga v) {
+        if (FONTES_SEM_FILTRO_DE_LOCAL.contains(v.fonte())) {
+            return true;
+        }
         String modelo = v.modelo() == null ? "" : v.modelo();
         if (modelo.equals("remoto")) {
             return !exigeMorarForaDaRegiao(v.descricao());
