@@ -1,8 +1,11 @@
 package dev.fabrodiego.gapradar.collector.coleta;
 
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.scheduling.support.CronExpression;
 import org.springframework.stereotype.Component;
 
 /** A cada 8 horas (0h, 8h e 16h): limpeza e depois coleta. */
@@ -17,6 +20,14 @@ public class ColetaAgendada {
 
     public ColetaAgendada(ColetaService coleta) {
         this.coleta = coleta;
+    }
+
+    private static final ZoneId ZONA = ZoneId.of("America/Sao_Paulo");
+    private static final CronExpression AGENDA = CronExpression.parse(CRON);
+
+    /** Quando a próxima coleta agendada dispara, em epoch milissegundos. */
+    public long proximaEm() {
+        return AGENDA.next(ZonedDateTime.now(ZONA)).toInstant().toEpochMilli();
     }
 
     @Scheduled(cron = CRON, zone = "America/Sao_Paulo")

@@ -74,7 +74,8 @@ class InternoControllerTest {
                     .andExpect(status().isConflict());
             mvc.perform(get("/internal/execucoes/ultima").header("X-Collector-Token", "token-de-teste"))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.rodando").value(true))
-                    .andExpect(jsonPath("$.origem").value("MANUAL"));
+                    .andExpect(jsonPath("$.origem").value("MANUAL"))
+                    .andExpect(jsonPath("$.proximaEm").isNumber());
         } finally {
             LIBERAR.countDown();
         }

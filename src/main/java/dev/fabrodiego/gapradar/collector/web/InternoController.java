@@ -1,6 +1,7 @@
 package dev.fabrodiego.gapradar.collector.web;
 
 import dev.fabrodiego.gapradar.collector.coleta.BloqueadoException;
+import dev.fabrodiego.gapradar.collector.coleta.ColetaAgendada;
 import dev.fabrodiego.gapradar.collector.coleta.ColetaService;
 import dev.fabrodiego.gapradar.collector.coleta.Execucao;
 import dev.fabrodiego.gapradar.collector.coleta.ExecucaoRepository;
@@ -25,11 +26,14 @@ public class InternoController {
     private final ColetaService coleta;
     private final ExecucaoRepository execucoes;
     private final ImportadorManual importador;
+    private final ColetaAgendada agenda;
 
-    public InternoController(ColetaService coleta, ExecucaoRepository execucoes, ImportadorManual importador) {
+    public InternoController(ColetaService coleta, ExecucaoRepository execucoes, ImportadorManual importador,
+            ColetaAgendada agenda) {
         this.coleta = coleta;
         this.execucoes = execucoes;
         this.importador = importador;
+        this.agenda = agenda;
     }
 
     @PostMapping("/coletar")
@@ -41,7 +45,7 @@ public class InternoController {
     public ResponseEntity<Map<String, Object>> ultima() {
         var ultima = execucoes.ultima();
         if (ultima.isEmpty()) {
-            return ResponseEntity.ok(Map.of("rodando", coleta.rodando()));
+            return ResponseEntity.ok(Map.of("rodando", coleta.rodando(), "proximaEm", agenda.proximaEm()));
         }
         Execucao e = ultima.get();
         Map<String, Object> m = new LinkedHashMap<>();
@@ -54,6 +58,7 @@ public class InternoController {
         m.put("encerradas", e.encerradas());
         m.put("erros", e.erros());
         m.put("rodando", coleta.rodando());
+        m.put("proximaEm", agenda.proximaEm());
         return ResponseEntity.ok(m);
     }
 
