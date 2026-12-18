@@ -84,7 +84,6 @@ qeevo
 qitech
 qive
 reclameaqui
-remessaonline
 rpo-ebanx
 rpo-facta
 rpo-vr

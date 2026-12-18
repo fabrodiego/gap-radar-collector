@@ -19,5 +19,6 @@ rdstation
 sumup SumUp
 brex Brex
 doordashinternational DoorDash
+ifoodcarreiras iFood
 # Vagas gringas (remotas abertas a quem mora no Brasil)
 canonical Canonical
